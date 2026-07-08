@@ -6,7 +6,7 @@ debug-marks.png, not yet true for a real phone photo or scan. Real deskew (Canny
 + Hough line transform to find and correct rotation) and sheet-boundary detection
 (adaptive threshold + morphological cleanup + contour extraction to crop to the actual
 page within the frame) are the next iteration, once this core pipeline is validated —
-see docs/002-sheet-geometry-and-grading.md.
+see notes/002-sheet-geometry-and-grading.md.
 """
 
 from __future__ import annotations

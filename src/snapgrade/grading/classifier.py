@@ -20,7 +20,7 @@ class BubbleClassifier:
         fill ~0.53, a full fill ~1.00 — 0.8 sits well clear of crossed/partial marks
         (neither of which is a real answer) while still catching an actual fill.
         `dark_value_max`: the HSV value (brightness) below which a pixel counts as
-        ink — see docs/002-sheet-geometry-and-grading.md for the full calibration."""
+        ink — see notes/002-sheet-geometry-and-grading.md for the full calibration."""
         self.fill_threshold = fill_threshold
         self.dark_value_max = dark_value_max
 
