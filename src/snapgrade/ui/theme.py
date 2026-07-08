@@ -128,7 +128,7 @@ def set_variant(widget: QWidget, property_name: str, value: str) -> None:
 
 
 # ============================================================================================
-# Built-in themes — 5 original concepts, no piXeval palette values reused.
+# Built-in themes — 5 original concepts.
 # ============================================================================================
 
 
@@ -416,11 +416,6 @@ SearchField { background-color: $surface_alt; border: 1.5px solid transparent; b
 SearchField:focus { border-color: $primary; background-color: $surface; }
 
 QLabel#fieldLabel { font-weight: 700; font-size: 9pt; color: $text_muted; }
-
-FileDropZone { background-color: $surface_alt; border: 1.5px dashed $border_strong; border-radius: $radius_md; }
-FileDropZone[dragActive="true"] { border-color: $primary; background-color: $primary_soft; }
-FileDropZone QLabel#dropTitle { font-size: 10.5pt; font-weight: 700; color: $text; }
-FileDropZone QLabel#dropSubtitle { color: $text_muted; font-size: 9pt; }
 
 /* ---- tables ---- */
 DataTable, QTableWidget, QTableView {

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (
     QComboBox,
-    QFrame,
+    QFileDialog,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -55,76 +57,78 @@ class SearchField(QLineEdit):
         self.addAction(_icon("fa5s.search"), QLineEdit.ActionPosition.LeadingPosition)
 
 
-class FileDropZone(QFrame):
-    """Drag/drop-or-browse upload target. Reused for roster Excel, correction-matrix
-    Excel, and scanned-sheet uploads — they differ only in accepted extensions/copy, not
-    layout, so callers just pass different title/subtitle/extensions."""
+class _PathInputRow(QWidget):
+    """Read-only path display + a caller-supplied Browse button — the shared shape
+    behind every "import a file" field. Subclasses decide what the Browse button does."""
 
-    filesDropped = Signal(list)
-    browseClicked = Signal()
+    pathChanged = Signal(str)
+
+    def __init__(self, browse_button: QPushButton, *, placeholder: str = "", parent=None) -> None:
+        super().__init__(parent)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+
+        self._input = QLineEdit()
+        self._input.setReadOnly(True)
+        self._input.setPlaceholderText(placeholder)
+        layout.addWidget(self._input, 1)
+        layout.addWidget(browse_button)
+
+    def path(self) -> str:
+        return self._input.text()
+
+    def setPath(self, path: str) -> None:
+        self._input.setText(path)
+        self.pathChanged.emit(path)
+
+
+class FilePathField(_PathInputRow):
+    """Path input + Browse button that opens a single-file picker — used for roster and
+    correction-matrix Excel imports."""
 
     def __init__(
         self,
-        title: str,
-        subtitle: str = "",
         *,
-        extensions: tuple[str, ...] = (),
-        browse_label: str = "Browse files",
+        dialog_title: str = "Select file",
+        name_filter: str = "All files (*)",
+        browse_label: str = "Browse…",
+        placeholder: str = "No file selected",
         parent=None,
     ) -> None:
-        super().__init__(parent)
-        self.setAcceptDrops(True)
-        self._extensions = tuple(ext.lower() for ext in extensions)
+        button = OutlinedButton(browse_label)
+        super().__init__(button, placeholder=placeholder, parent=parent)
+        self._dialog_title = dialog_title
+        self._name_filter = name_filter
+        button.clicked.connect(self._browse)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 28, 28, 28)
-        layout.setSpacing(10)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    def _browse(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, self._dialog_title, "", self._name_filter)
+        if path:
+            self.setPath(path)
 
-        glyph = QLabel()
-        glyph.setPixmap(_icon("fa5s.cloud-upload-alt", color="").pixmap(32, 32))
-        glyph.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(glyph)
 
-        title_label = QLabel(title)
-        title_label.setObjectName("dropTitle")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title_label)
+class ScanSourceField(_PathInputRow):
+    """Path input + Browse button that accepts either a folder of scanned images or a
+    single PDF — the one Browse button offers both via a small menu."""
 
-        if subtitle:
-            subtitle_label = QLabel(subtitle)
-            subtitle_label.setObjectName("dropSubtitle")
-            subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            subtitle_label.setWordWrap(True)
-            layout.addWidget(subtitle_label)
+    def __init__(self, *, parent=None) -> None:
+        button = OutlinedButton("Browse…")
+        super().__init__(button, placeholder="No folder or PDF selected", parent=parent)
 
-        browse_button = OutlinedButton(browse_label)
-        browse_button.clicked.connect(self.browseClicked)
-        layout.addWidget(browse_button, alignment=Qt.AlignmentFlag.AlignCenter)
+        menu = QMenu(button)
+        menu.addAction("Choose folder of images…", self._browse_folder)
+        menu.addAction("Choose PDF file…", self._browse_pdf)
+        button.setMenu(menu)
 
-    def _accepts(self, event) -> bool:
-        if not self._extensions:
-            return True
-        urls = event.mimeData().urls()
-        return any(url.toLocalFile().lower().endswith(self._extensions) for url in urls)
+    def _browse_folder(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, "Select folder of scanned images")
+        if path:
+            self.setPath(path)
 
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        if event.mimeData().hasUrls() and self._accepts(event):
-            self.setProperty("dragActive", "true")
-            self.style().unpolish(self)
-            self.style().polish(self)
-            event.acceptProposedAction()
-        else:
-            event.ignore()
-
-    def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
-        self.setProperty("dragActive", "false")
-        self.style().unpolish(self)
-        self.style().polish(self)
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        self.setProperty("dragActive", "false")
-        self.style().unpolish(self)
-        self.style().polish(self)
-        paths = [url.toLocalFile() for url in event.mimeData().urls()]
-        self.filesDropped.emit(paths)
+    def _browse_pdf(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Select scanned sheets PDF", "", "PDF files (*.pdf)"
+        )
+        if path:
+            self.setPath(path)

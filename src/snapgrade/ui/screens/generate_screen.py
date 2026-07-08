@@ -15,11 +15,12 @@ from ..widgets import (
     Divider,
     EmptyState,
     FieldRow,
-    FileDropZone,
+    FilePathField,
     PrimaryButton,
     SegmentedControl,
     Section,
     Select,
+    Text,
 )
 
 
@@ -75,12 +76,16 @@ class GenerateScreen(QWidget):
         outer.addWidget(form_card)
 
         self._roster_card = Card()
+        roster_field = FilePathField(
+            dialog_title="Select student roster",
+            name_filter="Excel files (*.xlsx *.xls)",
+            browse_label="Browse…",
+        )
+        self._roster_card.add(FieldRow("Import student roster (Excel)", roster_field))
         self._roster_card.add(
-            FileDropZone(
-                "Import student roster",
-                "Drag an Excel file here, or browse — one sheet per row will be prefilled.",
-                extensions=(".xlsx", ".xls"),
-                browse_label="Browse Excel file",
+            Text(
+                "One sheet per row will be prefilled with that student's name and ID.",
+                tone="muted",
             )
         )
         self._roster_card.setVisible(False)

@@ -12,7 +12,7 @@ from .buttons import (
     Switch,
 )
 from .feedback import Banner, EmptyState
-from .inputs import FieldRow, FileDropZone, SearchField, Select
+from .inputs import FieldRow, FilePathField, ScanSourceField, SearchField, Select
 from .surfaces import Card, Divider, Section, Surface
 from .table import DataTable
 from .typography import Badge, Eyebrow, Subtitle, Text, Title
@@ -32,7 +32,8 @@ __all__ = [
     "Banner",
     "EmptyState",
     "FieldRow",
-    "FileDropZone",
+    "FilePathField",
+    "ScanSourceField",
     "SearchField",
     "Select",
     "Card",

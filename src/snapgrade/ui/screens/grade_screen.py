@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
-from ..widgets import Card, Divider, EmptyState, FileDropZone, PrimaryButton, Section
+from ..widgets import (
+    Card,
+    Divider,
+    EmptyState,
+    FieldRow,
+    FilePathField,
+    PrimaryButton,
+    ScanSourceField,
+    Section,
+    Text,
+)
 
 
 class GradeScreen(QWidget):
@@ -24,43 +34,35 @@ class GradeScreen(QWidget):
             )
         )
 
-        uploads_row = QHBoxLayout()
-        uploads_row.setSpacing(16)
+        inputs_card = Card()
 
-        matrix_card = Card()
-        matrix_card.add(
-            FileDropZone(
-                "Correction matrix",
-                "Excel file: question number → correct answer letter.",
-                extensions=(".xlsx", ".xls"),
-                browse_label="Browse Excel file",
+        matrix_field = FilePathField(
+            dialog_title="Select correction matrix",
+            name_filter="Excel files (*.xlsx *.xls)",
+        )
+        inputs_card.add(FieldRow("Correction matrix (Excel)", matrix_field))
+        inputs_card.add(
+            Text("Question number → correct answer letter.", tone="muted")
+        )
+
+        inputs_card.add(FieldRow("Scanned sheets", ScanSourceField()))
+        inputs_card.add(
+            Text("A folder of scanned images, or a single PDF.", tone="muted")
+        )
+
+        roster_field = FilePathField(
+            dialog_title="Select student roster",
+            name_filter="Excel files (*.xlsx *.xls)",
+        )
+        inputs_card.add(FieldRow("Student roster — optional (Excel)", roster_field))
+        inputs_card.add(
+            Text(
+                "Matches detected student IDs to a name/class in the final export.",
+                tone="muted",
             )
         )
-        uploads_row.addWidget(matrix_card)
 
-        scans_card = Card()
-        scans_card.add(
-            FileDropZone(
-                "Scanned sheets",
-                "Drop scanned images or a PDF of the filled answer sheets.",
-                extensions=(".pdf", ".png", ".jpg", ".jpeg"),
-                browse_label="Browse scans",
-            )
-        )
-        uploads_row.addWidget(scans_card)
-
-        outer.addLayout(uploads_row)
-
-        roster_card = Card()
-        roster_card.add(
-            FileDropZone(
-                "Student roster (optional)",
-                "Match detected student IDs to a name/class in the final export.",
-                extensions=(".xlsx", ".xls"),
-                browse_label="Browse Excel file",
-            )
-        )
-        outer.addWidget(roster_card)
+        outer.addWidget(inputs_card)
 
         actions_row = QHBoxLayout()
         actions_row.addStretch(1)
