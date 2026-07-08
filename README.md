@@ -1,8 +1,7 @@
 # SnapGrade
 
-A desktop app for generating multiple-choice answer sheets, grading scanned/photographed
-sheets with OMR (optical mark recognition), and exporting results — built from scratch with
-PySide6 and only public libraries.
+Desktop app for generating, scanning, and grading multiple-choice exam sheets via OMR,
+with Excel results export — built from scratch in PySide6 + OpenCV.
 
 SnapGrade is an independent portfolio project, built standalone from public libraries only.
 

@@ -1,16 +1,19 @@
 [project]
 name = "snapgrade"
 version = "0.1.0"
-description = "Desktop exam sheet generation, OMR grading, and results export."
+description = "Desktop app for generating, scanning, and grading multiple-choice exam sheets via OMR, with Excel results export — built from scratch in PySide6 + OpenCV."
 readme = "README.md"
 authors = [
     { name = "Miracle Apata", email = "prmpsmart@gmail.com" }
 ]
 requires-python = ">=3.13.3"
 dependencies = [
+    "numpy>=2.5.1",
+    "opencv-python>=5.0.0.93",
     "pillow>=12.3.0",
     "pyside6>=6.11.1",
     "python-barcode>=0.16.1",
+    "pyzbar>=0.1.9",
     "qrcode>=8.2",
     "qtawesome>=1.4.2",
 ]
