@@ -21,7 +21,9 @@ class MainWindow(QWidget):
         self.setMinimumSize(QSize(1080, 680))
 
         shell = AppShell(theme_manager)
-        shell.register("generate", GenerateScreen(), crumb="Workspace", title="Generate")
+        shell.register(
+            "generate", GenerateScreen(), crumb="Workspace", title="Generate"
+        )
         shell.register("grade", GradeScreen(), crumb="Workspace", title="Grade")
 
         root = QVBoxLayout(self)

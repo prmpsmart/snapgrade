@@ -8,7 +8,9 @@ from PySide6.QtWidgets import QGraphicsDropShadowEffect, QWidget
 _ELEVATION = {"sm": (16, 0, 3), "md": (28, 0, 8), "lg": (46, 0, 18)}
 
 
-def elevate(widget: QWidget, level: str = "md", color: str = "#0F172A", alpha: int = 36) -> None:
+def elevate(
+    widget: QWidget, level: str = "md", color: str = "#0F172A", alpha: int = 36
+) -> None:
     if level not in _ELEVATION:
         widget.setGraphicsEffect(None)
         return

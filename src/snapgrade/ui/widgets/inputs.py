@@ -33,7 +33,9 @@ class FieldRow(QWidget):
 
 
 class Select(QComboBox):
-    def __init__(self, options: list[tuple[str, str]] | None = None, *, parent=None) -> None:
+    def __init__(
+        self, options: list[tuple[str, str]] | None = None, *, parent=None
+    ) -> None:
         """`options` is a list of (key, label) pairs, stored as item data."""
         super().__init__(parent)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -59,11 +61,14 @@ class SearchField(QLineEdit):
 
 class _PathInputRow(QWidget):
     """Read-only path display + a caller-supplied Browse button — the shared shape
-    behind every "import a file" field. Subclasses decide what the Browse button does."""
+    behind every "import a file" field. Subclasses decide what the Browse button does.
+    """
 
     pathChanged = Signal(str)
 
-    def __init__(self, browse_button: QPushButton, *, placeholder: str = "", parent=None) -> None:
+    def __init__(
+        self, browse_button: QPushButton, *, placeholder: str = "", parent=None
+    ) -> None:
         super().__init__(parent)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -103,7 +108,9 @@ class FilePathField(_PathInputRow):
         button.clicked.connect(self._browse)
 
     def _browse(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, self._dialog_title, "", self._name_filter)
+        path, _ = QFileDialog.getOpenFileName(
+            self, self._dialog_title, "", self._name_filter
+        )
         if path:
             self.setPath(path)
 

@@ -35,7 +35,9 @@ class GenerateScreen(QWidget):
         outer.setContentsMargins(28, 24, 28, 28)
         outer.setSpacing(20)
 
-        mode_control = SegmentedControl([("anonymous", "Anonymous"), ("roster", "Roster")])
+        mode_control = SegmentedControl(
+            [("anonymous", "Anonymous"), ("roster", "Roster")]
+        )
         mode_control.changed.connect(self._on_mode_changed)
         outer.addWidget(
             Section(

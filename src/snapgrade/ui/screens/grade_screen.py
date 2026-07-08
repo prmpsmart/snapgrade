@@ -41,9 +41,7 @@ class GradeScreen(QWidget):
             name_filter="Excel files (*.xlsx *.xls)",
         )
         inputs_card.add(FieldRow("Correction matrix (Excel)", matrix_field))
-        inputs_card.add(
-            Text("Question number → correct answer letter.", tone="muted")
-        )
+        inputs_card.add(Text("Question number → correct answer letter.", tone="muted"))
 
         inputs_card.add(FieldRow("Scanned sheets", ScanSourceField()))
         inputs_card.add(
