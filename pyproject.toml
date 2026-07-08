@@ -1,7 +1,7 @@
 [project]
 name = "snapgrade"
 version = "0.1.0"
-description = "Add your description here"
+description = "Desktop exam sheet generation, OMR grading, and results export."
 readme = "README.md"
 authors = [
     { name = "Miracle Apata", email = "prmpsmart@gmail.com" }
