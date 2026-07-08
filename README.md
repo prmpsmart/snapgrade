@@ -52,11 +52,13 @@ Design decisions and how the OMR pipeline was actually calibrated:
 
 - **Generate** — Anonymous/Roster mode toggle, sheet form, roster import, sheet
   preview.
+
+  ![Generate screen](docs/screenshots/generate.png)
+
 - **Grade** — correction-matrix upload, scanned-sheet upload (folder of images or a
   single PDF), optional roster import, results table, export action.
 
-![Generate screen](docs/screenshots/generate.png)
-*(screenshot pending)*
+  ![Grade screen](docs/screenshots/grade.png)
 
 ## Tech stack
 

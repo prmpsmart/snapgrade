@@ -23,7 +23,6 @@ sized and laid out automatically from the question/option counts (see
 sizing works).
 
 ![Generate screen](screenshots/generate.png)
-*(screenshot pending)*
 
 ## 2. Print, administer, collect
 
@@ -52,7 +51,6 @@ detection pipeline and how its fill threshold was calibrated against real measur
 data.
 
 ![Grade screen](screenshots/grade.png)
-*(screenshot pending)*
 
 ## 4. Export results
 
