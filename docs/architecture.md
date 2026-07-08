@@ -58,6 +58,23 @@ SheetTooDenseError: 106 questions at 4 options don't fit this sheet format:
 max is 105 questions (3 columns x 35 rows).
 ```
 
+## Print output: the rendered image *is* the PDF page
+
+`SheetMockupRenderer.render_pdf()` is the actual print-ready generator, and it's
+deliberately simple: render the sheet exactly as before, then drop that single image
+onto a full-page ReportLab canvas at real A4 size (`sheets/pdf_export.py`). No separate
+vector redrawing of the grid, no per-sheet template/overlay compositing — the image
+already *is* the exact, correct layout, so the PDF's only job is to be a printable
+container for it.
+
+A production system generating large batches of near-identical sheets (say, a few
+hundred Roster copies that only differ by name/ID and a barcode) would do well to
+render the constant parts once and stamp only the per-sheet barcode/QR/identity text
+onto copies of that template — a real, worthwhile optimization at that scale. At this
+project's scale it's unnecessary complexity: rendering each full sheet directly is fast
+enough, and one code path (render → embed) is easier to reason about than two
+(template-render + per-sheet-overlay + PDF-merge).
+
 ## OMR: how a filled-in sheet becomes a score
 
 Two codes carry different information, deliberately split:
@@ -109,11 +126,15 @@ src/snapgrade/
 ├── app.py                    # QApplication bootstrap / entry point
 ├── ui/                        # desktop UI — theming, reusable widgets, screens
 ├── sheets/                     # SheetGeometry, SheetSpec/IdentitySpec/CorrectionMatrix,
-│                                 SheetMockupRenderer, QR/barcode codecs
+│                                 SheetMockupRenderer, pdf_export, QR/barcode codecs
 └── grading/                     # SheetGrader, CodeReader, BubbleClassifier, results
 
-src/sheet-formats/               # design-review scripts: render_mockups.py,
-                                    grade_debug_marks.py, and their PNG output
+src/sheet-formats/                # design-review scripts:
+├── render_mockups.py               # writes sheet PNGs to images/
+├── export_pdfs.py                   # images/ -> pdfs/: one PDF per sheet + combined.pdf
+├── grade_debug_marks.py              # runs SheetGrader against images/debug-marks.png
+├── images/                            # rendered sheet PNGs
+└── pdfs/                               # per-sheet PDFs + combined.pdf
 ```
 
 ## Tech stack
@@ -124,5 +145,6 @@ src/sheet-formats/               # design-review scripts: render_mockups.py,
 | Icons | qtawesome |
 | OMR / barcode decoding | OpenCV, pyzbar |
 | Sheet generation (QR/barcode) | qrcode, python-barcode |
+| Print-ready PDF export | ReportLab |
 | Excel import/export | openpyxl *(coming)* |
 | Packaging | uv |

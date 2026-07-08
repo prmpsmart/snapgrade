@@ -22,7 +22,8 @@ from snapgrade.sheets import (
     SheetType,
 )
 
-OUT_DIR = Path(__file__).parent
+OUT_DIR = Path(__file__).parent / "images"
+OUT_DIR.mkdir(exist_ok=True)
 
 SPECS = [
     SheetSpec(SheetType.STANDARD, num_questions=105, num_options=5),

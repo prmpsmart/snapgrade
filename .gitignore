@@ -14,18 +14,15 @@ obsolete*
 *.webp
 *.env
 *.pem
-*.pdf
 *.db
 *.txt
 *.csv
 # *.md
-# *.png
 *.jpg
 *.docx
 *.dump
 # compile/
 not*/
-*.pdf
 extra/
 *.env
 *.pem
@@ -33,7 +30,6 @@ Cat
 data-report
 openjdk21
 audit
-images/
 results/
 gmail/
 .venv/
@@ -54,7 +50,6 @@ psp
 *.diff
 *.xlsx
 *.conf
-img-pdf
 old-pixeval-ui
 canada-pr
 pre-docs/

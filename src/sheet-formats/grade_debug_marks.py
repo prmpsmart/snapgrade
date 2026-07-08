@@ -15,7 +15,7 @@ from PIL import Image
 from snapgrade.grading import SheetGrader
 from snapgrade.sheets import AnswerStatus
 
-IMAGE_PATH = Path(__file__).parent / "debug-marks.png"
+IMAGE_PATH = Path(__file__).parent / "images" / "debug-marks.png"
 
 # From render_mockups.py's DEBUG_MARKS — everything else on the sheet should be blank.
 EXPECTED_NOTES = {

@@ -1,10 +1,12 @@
-"""Design-review sheet renderer. Not the real print generator (that will be
-ReportLab-based, once this format is locked) — this draws PNGs from `SheetGeometry` so
-we can eyeball layout, and produces the fixtures the grader is tested against."""
+"""Renders a sheet from `SheetGeometry` — as a PNG for design review and as the
+grader's test fixtures, and as a print-ready PDF (`render_pdf`) via `pdf_export`,
+which just drops the rendered image onto a full A4 page. No separate vector
+redrawing: the image *is* the page."""
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -23,13 +25,15 @@ from .geometry import (
     instructions_text,
     wrap_text,
 )
+from .pdf_export import save_as_pdf
 from .specs import BubbleMark, IdentitySpec, InvalidMarkError, SheetSpec
 
 
 class SheetMockupRenderer:
-    """Renders one sheet PNG from a `SheetSpec` + `IdentitySpec` (+ optional debug
-    marks). Draws exactly where `SheetGeometry` says — never recomputes a position
-    itself, so the drawn output and the grader's expectations can't drift apart."""
+    """Renders one sheet from a `SheetSpec` + `IdentitySpec` (+ optional debug marks)
+    as a PNG (`render`) or a print-ready PDF (`render_pdf`). Draws exactly where
+    `SheetGeometry` says — never recomputes a position itself, so the drawn output and
+    the grader's expectations can't drift apart."""
 
     SCHOOL_TEXT = "Northfield Community College"
     EXAM_TEXT = "Mathematics — End of Term Assessment"
@@ -84,6 +88,10 @@ class SheetMockupRenderer:
         self._draw_footer_zone(draw, img)
 
         return img
+
+    def render_pdf(self, path: Path | str) -> None:
+        """Renders this sheet and writes it straight to a print-ready PDF."""
+        save_as_pdf(self.render(), path)
 
     # ---- sections, in draw order --------------------------------------------------
 

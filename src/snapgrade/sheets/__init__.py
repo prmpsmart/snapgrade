@@ -1,6 +1,7 @@
 from .enums import AnswerStatus, MarkKind, Mode, OptionLetter, SheetType
 from .geometry import BubblePosition, Box, SheetGeometry
 from .mockup_renderer import SheetMockupRenderer
+from .pdf_export import save_all_as_pdf, save_as_pdf
 from .specs import (
     BubbleMark,
     CorrectionMatrix,
@@ -21,6 +22,8 @@ __all__ = [
     "Box",
     "SheetGeometry",
     "SheetMockupRenderer",
+    "save_as_pdf",
+    "save_all_as_pdf",
     "BubbleMark",
     "CorrectionMatrix",
     "IdentitySpec",

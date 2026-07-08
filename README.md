@@ -35,7 +35,8 @@ Two modes share one generate → grade → export pipeline:
 1. **Generate** — fill in exam details (or import a roster for bulk prefilled sheets)
    and produce print-ready sheets. Bubble-grid layout (columns, rows, bubble size) is
    computed automatically from the question/option counts — never shrunk below a
-   fillable size, never overflowing the page.
+   fillable size, never overflowing the page. Sheets export as individual PDFs or as
+   one combined, multi-page PDF for a whole batch/roster in a single print job.
 2. **Grade** — upload a correction matrix (Excel) and the scanned/photographed sheets.
    Each sheet's barcode resolves its identity, its QR resolves the exact grid layout to
    expect, and every bubble is classified by ink-fill ratio — calibrated against
@@ -68,6 +69,7 @@ Design decisions and how the OMR pipeline was actually calibrated:
 | Icons | qtawesome |
 | OMR / barcode decoding | OpenCV, pyzbar |
 | Sheet generation (QR/barcode) | qrcode, python-barcode |
+| Print-ready PDF export | ReportLab |
 | Excel import/export | openpyxl *(coming)* |
 | Packaging | uv |
 
@@ -103,7 +105,8 @@ it's shaped this way.
 ## Roadmap
 
 1. ~~UI foundation~~ — theming, reusable widgets, Generate/Grade screen layouts.
-2. ~~Sheet geometry + generation~~ — dynamic bubble-grid layout, barcode/QR design.
+2. ~~Sheet geometry + generation~~ — dynamic bubble-grid layout, barcode/QR design,
+   print-ready PDF export.
 3. ~~OMR grading core~~ — identity/metadata decoding, ink-ratio bubble classification,
    validated against a calibration fixture.
 4. Wire the UI to the generation/grading engines (currently static screens).

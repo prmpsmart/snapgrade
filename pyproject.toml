@@ -16,6 +16,7 @@ dependencies = [
     "pyzbar>=0.1.9",
     "qrcode>=8.2",
     "qtawesome>=1.4.2",
+    "reportlab>=5.0.0",
 ]
 
 [project.scripts]
