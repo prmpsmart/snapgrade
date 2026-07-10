@@ -110,6 +110,46 @@ crossed out correctly resolves back to a clean single answer, not a false ambigu
 flag — a real scenario ("I changed my mind and crossed out my first pick") this exact
 fixture was built to catch.
 
+## Excel I/O: roster, correction matrix, results
+
+Three separate surfaces, each a thin Excel reader/writer over data types that already
+exist elsewhere — none of them introduce new domain concepts of their own:
+
+- **Roster import** (`load_roster`, [`sheets/roster.py`](../src/snapgrade/sheets/roster.py))
+  reads `Student ID` / `Name` / `Class` into a list of `IdentitySpec`s — the same type
+  `SheetMockupRenderer` already takes, so a roster feeds Generate with no adapter layer.
+- **Correction-matrix import** (`CorrectionMatrix.from_excel`,
+  [`sheets/specs.py`](../src/snapgrade/sheets/specs.py)) reads `Question` / `Answer`
+  into the same `CorrectionMatrix` shape `SheetGrader.grade()` already accepts from a
+  plain dict — the Excel path is a second constructor, not a second type.
+- **Results export** (`export_results`,
+  [`grading/export.py`](../src/snapgrade/grading/export.py)) writes a batch of
+  `GradingResult`s to one workbook, two sheets:
+
+  | Sheet | Shape |
+  |---|---|
+  | `Summary` | one row per graded sheet: `Student ID`, `Name`, `Total Filled`, `Flagged (Ambiguous)`, `Total Blank`, `Total Questions`, plus `Total Correct`/`Score %` *if* a correction matrix was supplied |
+  | `Detail` | one row per graded sheet, one column per question (`Q1`...`Qn`); each cell holds the detected letter(s) — empty if blank, one letter if answered, multiple (e.g. `"AD"`) if ambiguous |
+
+All three column headers are Title Case with spaces deliberately — these are files a
+teacher opens directly in Excel, not a data interchange format for another program.
+
+`Detail` cells are colored using Excel's standard "good"/"bad" fill colors — green for
+a correct answer, red for a wrong one — but only when a correction matrix was supplied,
+and only for `ANSWERED` questions; `BLANK`/`AMBIGUOUS` cells stay uncolored, since
+there's no single answer to judge either way. Rendering an ambiguous cell as `"AD"`
+rather than leaving it blank needed to know which options were filled, not just that
+more than one was — so `QuestionResult` carries a `filled: list[OptionLetter]` field
+(the same list `SheetGrader` already computes internally to decide `AMBIGUOUS` vs
+`ANSWERED`) instead of re-deriving fill decisions — and re-implementing the 0.8
+threshold — in the export layer.
+
+`debug-marks.png`'s original three marks (Q17 answered, Q3/Q9 blank) never actually
+exercised the `AMBIGUOUS` path — Q17's second mark is *crossed*, not filled, so it
+correctly resolves to a single clean answer. A fourth mark (Q25: both A and B filled)
+was added specifically so the ambiguous-cell rendering has a real fixture behind it,
+not just code that looks right — see `export_debug_results.py`.
+
 ## Theming: one token set, one template, five looks
 
 The desktop UI's five themes (`src/snapgrade/ui/theme.py`) all render from a single QSS
@@ -124,17 +164,20 @@ Python drawing code.
 ```
 src/snapgrade/
 ├── app.py                    # QApplication bootstrap / entry point
-├── ui/                        # desktop UI — theming, reusable widgets, screens
+├── ui/                        # desktop UI — theming, reusable widgets, screens, form-state persistence
 ├── sheets/                     # SheetGeometry, SheetSpec/IdentitySpec/CorrectionMatrix,
-│                                 SheetMockupRenderer, pdf_export, QR/barcode codecs
-└── grading/                     # SheetGrader, CodeReader, BubbleClassifier, results
+│                                 SheetMockupRenderer, pdf_export, roster import, QR/barcode codecs
+└── grading/                     # SheetGrader, CodeReader, BubbleClassifier, results, Excel export
 
 src/sheet-formats/                # design-review scripts:
 ├── render_mockups.py               # writes sheet PNGs to images/
 ├── export_pdfs.py                   # images/ -> pdfs/: one PDF per sheet + combined.pdf
 ├── grade_debug_marks.py              # runs SheetGrader against images/debug-marks.png
-├── images/                            # rendered sheet PNGs
-└── pdfs/                               # per-sheet PDFs + combined.pdf
+├── build_excel_fixtures.py            # writes sample roster.xlsx + correction_matrix.xlsx to excel/
+├── export_debug_results.py             # grades debug-marks.png, writes excel/results.xlsx
+├── images/                              # rendered sheet PNGs
+├── pdfs/                                 # per-sheet PDFs + combined.pdf
+└── excel/                                 # sample roster/correction-matrix/results workbooks
 ```
 
 ## Tech stack
@@ -146,5 +189,5 @@ src/sheet-formats/                # design-review scripts:
 | OMR / barcode decoding | OpenCV, pyzbar |
 | Sheet generation (QR/barcode) | qrcode, python-barcode |
 | Print-ready PDF export | ReportLab |
-| Excel import/export | openpyxl *(coming)* |
+| Excel import/export | openpyxl |
 | Packaging | uv |

@@ -11,10 +11,10 @@ hardware, no per-sheet licensing, no manual bubble-counting.
 only.*
 
 > **Status:** early — the UI shell, theming system, and screen layouts are in place;
-> the sheet-geometry engine and OMR grading pipeline are built and validated against a
-> test fixture (see [Architecture](docs/architecture.md)); wiring the UI to that logic,
-> and Excel import/export, are next. See [Roadmap](#roadmap) below for exactly what's
-> live vs. planned.
+> the sheet-geometry engine, OMR grading pipeline, and Excel import/export are built
+> and validated against a test fixture (see [Architecture](docs/architecture.md));
+> wiring the UI to that logic is next. See [Roadmap](#roadmap) below for exactly
+> what's live vs. planned.
 
 ## Why this exists
 
@@ -70,7 +70,7 @@ Design decisions and how the OMR pipeline was actually calibrated:
 | OMR / barcode decoding | OpenCV, pyzbar |
 | Sheet generation (QR/barcode) | qrcode, python-barcode |
 | Print-ready PDF export | ReportLab |
-| Excel import/export | openpyxl *(coming)* |
+| Excel import/export | openpyxl |
 | Packaging | uv |
 
 ## Getting started
@@ -109,9 +109,10 @@ it's shaped this way.
    print-ready PDF export.
 3. ~~OMR grading core~~ — identity/metadata decoding, ink-ratio bubble classification,
    validated against a calibration fixture.
-4. Wire the UI to the generation/grading engines (currently static screens).
-5. Student-data import (roster) — prefill at generation, ID matching at export.
-6. Correction-matrix import + Excel results export.
+4. ~~Excel I/O~~ — roster import (prefill at generation, ID matching at export),
+   correction-matrix import, and a Summary + per-question Detail results export.
+5. Wire the UI to the generation/grading engines (currently static screens) — the one
+   remaining piece connecting the built engines to the app.
 
 ## Docs
 
