@@ -10,6 +10,7 @@ class QuestionResult:
     question: int
     status: AnswerStatus
     detected: OptionLetter | None
+    filled: list[OptionLetter]
     ink_ratios: dict[OptionLetter, float]
     correct_answer: OptionLetter | None = None
 

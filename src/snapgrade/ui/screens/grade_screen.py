@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
+from ..settings import GradeFormState
 from ..widgets import (
     Card,
     Divider,
@@ -19,7 +20,8 @@ class GradeScreen(QWidget):
     """Static layout for the grading flow: correction-matrix upload, scanned-sheet
     upload, an optional roster import (used only to match detected student IDs at
     export time — independent of Generate's roster import), and a results area. Not
-    wired to real OMR/export logic yet — UI shape only."""
+    wired to real OMR/export logic yet — UI shape only. Form values are restored from —
+    and saved back to — `GradeFormState` so the form doesn't reset on every launch."""
 
     def __init__(self, *, parent=None) -> None:
         super().__init__(parent)
@@ -36,23 +38,24 @@ class GradeScreen(QWidget):
 
         inputs_card = Card()
 
-        matrix_field = FilePathField(
+        self._matrix_field = FilePathField(
             dialog_title="Select correction matrix",
             name_filter="Excel files (*.xlsx *.xls)",
         )
-        inputs_card.add(FieldRow("Correction matrix (Excel)", matrix_field))
+        inputs_card.add(FieldRow("Correction matrix (Excel)", self._matrix_field))
         inputs_card.add(Text("Question number → correct answer letter.", tone="muted"))
 
-        inputs_card.add(FieldRow("Scanned sheets", ScanSourceField()))
+        self._scan_source_field = ScanSourceField()
+        inputs_card.add(FieldRow("Scanned sheets", self._scan_source_field))
         inputs_card.add(
             Text("A folder of scanned images, or a single PDF.", tone="muted")
         )
 
-        roster_field = FilePathField(
+        self._roster_field = FilePathField(
             dialog_title="Select student roster",
             name_filter="Excel files (*.xlsx *.xls)",
         )
-        inputs_card.add(FieldRow("Student roster — optional (Excel)", roster_field))
+        inputs_card.add(FieldRow("Student roster — optional (Excel)", self._roster_field))
         inputs_card.add(
             Text(
                 "Matches detected student IDs to a name/class in the final export.",
@@ -64,7 +67,9 @@ class GradeScreen(QWidget):
 
         actions_row = QHBoxLayout()
         actions_row.addStretch(1)
-        actions_row.addWidget(PrimaryButton("Grade && export", "fa5s.file-export"))
+        self._grade_button = PrimaryButton("Grade && export", "fa5s.file-export")
+        self._grade_button.clicked.connect(self._on_grade_clicked)
+        actions_row.addWidget(self._grade_button)
         outer.addLayout(actions_row)
 
         outer.addWidget(Divider())
@@ -79,3 +84,26 @@ class GradeScreen(QWidget):
             )
         )
         outer.addWidget(results_card, 1)
+
+        self._apply_settings(GradeFormState.load())
+
+    # ---- Settings persistence ------------------------------------------------------
+
+    def _apply_settings(self, settings: GradeFormState) -> None:
+        """Populates every field from a loaded `GradeFormState` snapshot."""
+        self._matrix_field.setPath(settings.correction_matrix_path)
+        self._scan_source_field.setPath(settings.scan_source_path)
+        self._roster_field.setPath(settings.roster_path)
+
+    def _collect_settings(self) -> GradeFormState:
+        """Reads every field into a fresh `GradeFormState` snapshot."""
+        return GradeFormState(
+            correction_matrix_path=self._matrix_field.path(),
+            scan_source_path=self._scan_source_field.path(),
+            roster_path=self._roster_field.path(),
+        )
+
+    def _on_grade_clicked(self) -> None:
+        self._collect_settings().save()
+        # Real grading/export logic is wired up separately — this screen only owns
+        # form state persistence for now.

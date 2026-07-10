@@ -63,6 +63,8 @@ class SheetGrader:
             correct = (
                 correction_matrix.answer_for(question) if correction_matrix else None
             )
-            questions.append(QuestionResult(question, status, detected, ratios, correct))
+            questions.append(
+                QuestionResult(question, status, detected, filled, ratios, correct)
+            )
 
         return GradingResult(identity_code, spec.sheet_type, questions)

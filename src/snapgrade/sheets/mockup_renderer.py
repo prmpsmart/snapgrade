@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from .codecs import make_barcode, make_qr
-from .enums import MarkKind, Mode, OptionLetter
+from .enums import MarkKind, OptionLetter
 from .geometry import (
     F_BODY,
     F_EXAM,

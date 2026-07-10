@@ -46,12 +46,16 @@ IDENTITIES = {
 # Debug fixture for the grader: Q17-A filled + Q17-D crossed should resolve to a clean
 # single answer "A" (crossed = retracted, not a second vote) — not ambiguous. Q3-B is
 # a partial fill and Q9-C is crossed with nothing else marked on that question, both
-# exercised to see their measured ink ratios. Everything else is blank.
+# exercised to see their measured ink ratios. Q25-A + Q25-B both filled is the genuine
+# ambiguous case (two real fills on one question) — never guessed, always flagged.
+# Everything else is blank.
 DEBUG_MARKS = [
     BubbleMark(17, OptionLetter.A, MarkKind.FILLED),
     BubbleMark(17, OptionLetter.D, MarkKind.CROSSED),
     BubbleMark(3, OptionLetter.B, MarkKind.PARTIAL),
     BubbleMark(9, OptionLetter.C, MarkKind.CROSSED),
+    BubbleMark(25, OptionLetter.A, MarkKind.FILLED),
+    BubbleMark(25, OptionLetter.B, MarkKind.FILLED),
 ]
 
 

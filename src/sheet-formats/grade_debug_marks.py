@@ -22,6 +22,7 @@ EXPECTED_NOTES = {
     17: "A filled + D crossed -> expect ANSWERED A (crossed = retracted, not a vote)",
     3: "B partial fill -> exploratory, check the measured ratio",
     9: "C crossed, nothing else marked -> expect BLANK",
+    25: "A + B both filled -> expect AMBIGUOUS",
 }
 
 

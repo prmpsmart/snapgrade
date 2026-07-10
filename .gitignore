@@ -48,8 +48,6 @@ cat_ai/
 psp
 *.h5
 *.diff
-*.xlsx
-*.conf
 old-pixeval-ui
 canada-pr
 pre-docs/
