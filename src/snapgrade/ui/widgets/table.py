@@ -15,4 +15,11 @@ class DataTable(QTableWidget):
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setShowGrid(False)
-        self.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        # Stretch alone forces every column to the same width regardless of its
+        # header/content length, clipping longer headers (e.g. "Flagged
+        # (Ambiguous)") — size each column to its content first, then stretch only
+        # the last one to absorb any remaining width.
+        self.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.horizontalHeader().setStretchLastSection(True)

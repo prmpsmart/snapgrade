@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QScrollArea,
     QSpinBox,
     QTextEdit,
     QVBoxLayout,
@@ -63,7 +64,9 @@ class GenerateScreen(QWidget):
 
     def __init__(self, *, parent=None) -> None:
         super().__init__(parent)
-        outer = QVBoxLayout(self)
+        content = QWidget()
+        content.setObjectName("screenViewport")
+        outer = QVBoxLayout(content)
         outer.setContentsMargins(28, 24, 28, 28)
         outer.setSpacing(20)
 
@@ -186,6 +189,14 @@ class GenerateScreen(QWidget):
         outer.addWidget(self._preview_card, 1)
 
         self._apply_settings(GenerateFormState.load())
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(content)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.addWidget(scroll)
 
     def _on_mode_changed(self, key: str) -> None:
         self._roster_card.setVisible(key == "roster")

@@ -1,9 +1,9 @@
 # Usage Guide
 
-The intended end-to-end workflow — what SnapGrade looks like to use once the pieces in
-the [Roadmap](../README.md#roadmap) are wired together. Screens referenced below are
-built and running today; the generation/grading logic behind them is in active
-development — see the README's Status note for exactly what's live right now.
+The end-to-end workflow, screen by screen — everything below is live: Generate and
+Grade both drive the real sheet-rendering and OMR pipeline, not a mockup. See the
+README's [Roadmap](../README.md#roadmap) for what's still ahead (real deskew for
+photographed sheets, multi-select answers).
 
 ## 1. Generate answer sheets
 
@@ -54,14 +54,19 @@ data.
 
 ## 4. Export results
 
-One Excel file, one row per sheet:
+Grading writes one Excel workbook, two sheets:
 
-- **Anonymous** — sheet ID, total score, a column per question.
-- **Roster** — name, student ID, class, total score, per-question breakdown, merged
-  from whichever roster was supplied at grading time.
+- **`Summary`** — one row per graded sheet: student ID, name (if a roster was
+  supplied), total filled/blank/flagged-ambiguous counts, and total correct + score %
+  if a correction matrix was used.
+- **`Detail`** — one row per sheet, one column per question, holding the detected
+  letter(s) (blank if unanswered, multiple letters like `"AD"` if ambiguous) — colored
+  green/red per question automatically when a correction matrix was supplied.
 
-Any sheet with an ambiguous or undecodable question is called out separately so it can
-be checked by hand before the results are treated as final.
+The same `Summary` numbers also populate the results table in the Grade screen itself,
+so you can sanity-check a batch before opening the spreadsheet. Any sheet whose
+barcode/QR couldn't be read is skipped and counted separately rather than aborting the
+whole batch.
 
 ---
 

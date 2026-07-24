@@ -22,9 +22,17 @@ class MainWindow(QWidget):
 
         shell = AppShell(theme_manager)
         shell.register(
-            "generate", GenerateScreen(), crumb="Workspace", title="Generate"
+            "generate",
+            GenerateScreen(),
+            crumb="Workspace",
+            title="Generate",
         )
-        shell.register("grade", GradeScreen(), crumb="Workspace", title="Grade")
+        shell.register(
+            "grade",
+            GradeScreen(),
+            crumb="Workspace",
+            title="Grade",
+        )
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)

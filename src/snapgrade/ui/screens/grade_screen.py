@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
+    QScrollArea,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
@@ -54,7 +55,9 @@ class GradeScreen(QWidget):
 
     def __init__(self, *, parent=None) -> None:
         super().__init__(parent)
-        outer = QVBoxLayout(self)
+        content = QWidget()
+        content.setObjectName("screenViewport")
+        outer = QVBoxLayout(content)
         outer.setContentsMargins(28, 24, 28, 28)
         outer.setSpacing(20)
 
@@ -127,6 +130,14 @@ class GradeScreen(QWidget):
         outer.addWidget(self._results_card, 1)
 
         self._apply_settings(GradeFormState.load())
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(content)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.addWidget(scroll)
 
     # ---- Settings persistence ------------------------------------------------------
 

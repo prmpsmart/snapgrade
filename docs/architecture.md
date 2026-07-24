@@ -150,6 +150,50 @@ correctly resolves to a single clean answer. A fourth mark (Q25: both A and B fi
 was added specifically so the ambiguous-cell rendering has a real fixture behind it,
 not just code that looks right — see `export_debug_results.py`.
 
+## Wiring the UI to the engines
+
+`GenerateScreen`/`GradeScreen` ([`ui/screens/`](../src/snapgrade/ui/screens/)) call the
+packages above directly from their primary-action buttons — no separate service layer.
+A few decisions fell out of actually doing this, not just calling a function on click:
+
+- **Scanned PDFs get rasterized, not just scanned images.** `ScanSourceField` accepts
+  either a folder of images or a single PDF, so grading needed a PDF → per-page-image
+  step that didn't exist before (`load_scan_images`,
+  [`grading/scan_source.py`](../src/snapgrade/grading/scan_source.py), via
+  `pypdfium2`). It rasterizes at exactly 150 DPI and forces the output to
+  `SheetGeometry.PAGE_W`×`PAGE_H` — "A4 @ 150dpi" is literally what those constants
+  mean, and `pdf_export.py` stretches the rendered image to fill a physical A4 page, so
+  rasterizing back at that same DPI reproduces the exact pixel grid the grader expects.
+  `pypdfium2` over the more commonly-reached-for PyMuPDF specifically to avoid an AGPL
+  dependency in a repo with no license file of its own.
+- **Exam header text stopped being cosmetic.** The Generate form always had School
+  name/Exam name/Instructions fields, but `SheetMockupRenderer` used to hardcode that
+  text as class constants. `ExamDetails` ([`sheets/specs.py`](../src/snapgrade/sheets/specs.py))
+  makes it a real constructor argument (defaulting to the old hardcoded strings, so
+  every caller that doesn't pass one is unaffected).
+- **Form state survives a restart.** `GenerateFormState`/`GradeFormState`
+  ([`ui/settings.py`](../src/snapgrade/ui/settings.py)) serialize every field to JSON
+  under `~/.snapgrade/`, loaded once when a screen is built and saved right before its
+  primary action runs — not on every keystroke, not on window close. Both are plain
+  dataclasses over a shared `FormState.load()`/`.save()` base that tolerates a
+  missing/outdated file by falling back to defaults, so an older settings file from a
+  previous version can never crash startup.
+- **One bad sheet doesn't fail a whole grading batch.** Each image is graded in its own
+  `try/except CodeDecodeError`; an unreadable sheet is skipped and counted, and the
+  batch continues — reported as "18/20 graded, 2 unreadable" rather than aborting on
+  the first bad scan.
+- **The Excel `Summary` row logic isn't duplicated in the UI.** The Grade screen's
+  results table needs the exact same per-sheet tallies (`Total Filled`, `Flagged`,
+  `Total Correct`, `Score %`, ...) as the `Summary` Excel sheet. Both now call one
+  function — `summarize()` → `SummaryRow`
+  ([`grading/results.py`](../src/snapgrade/grading/results.py)) — instead of computing
+  the same counts twice and risking them drifting apart.
+- **Execution is synchronous, deliberately.** A `QApplication.setOverrideCursor` +
+  disabled button during the call is the whole responsiveness story — no `QThread`.
+  Batches here are small enough (tens–low hundreds of sheets) that this is simpler and
+  easier to reason about than threading, at the cost of a briefly frozen UI on a large
+  batch.
+
 ## Theming: one token set, one template, five looks
 
 The desktop UI's five themes (`src/snapgrade/ui/theme.py`) all render from a single QSS
@@ -159,15 +203,33 @@ and every widget in `src/snapgrade/ui/widgets/` is a thin class that exists pure
 QSS selector target (`class Card(QFrame): pass`), so restyling never means touching
 Python drawing code.
 
+Two details that only show up once a screen is running for real, not in a quick visual
+check:
+
+- **The app's theme, never the OS's.** Qt6 auto-adapts unstyled widget chrome (a
+  `QScrollArea`'s viewport, in particular) to the OS's light/dark appearance
+  independently of the app's own QSS — so on a dark-mode system, the light Paper theme
+  still showed dark patches wherever the stylesheet didn't explicitly reach.
+  `ThemeManager.apply()` pins `QGuiApplication.styleHints().setColorScheme()` to the
+  *theme's* own `is_dark` flag, not the OS setting, so every widget follows the app's
+  chosen theme only.
+- **Every screen's content is scrollable.** `GenerateScreen`/`GradeScreen` wrap their
+  actual content in a `QScrollArea` rather than laying it directly in the screen widget,
+  so a smaller window scrolls instead of compressing every field into an unusable
+  height. The scroll area's inner content widget is named `#screenViewport` — the same
+  selector `AppShell`'s screen stack already used — so it picks up the existing
+  `background-color: $bg` rule instead of needing new QSS.
+
 ## Package layout
 
 ```
 src/snapgrade/
 ├── app.py                    # QApplication bootstrap / entry point
-├── ui/                        # desktop UI — theming, reusable widgets, screens, form-state persistence
-├── sheets/                     # SheetGeometry, SheetSpec/IdentitySpec/CorrectionMatrix,
+├── ui/                        # theming, reusable widgets, screens (wired to the engines), settings.py (form-state persistence)
+├── sheets/                     # SheetGeometry, SheetSpec/IdentitySpec/ExamDetails/CorrectionMatrix,
 │                                 SheetMockupRenderer, pdf_export, roster import, QR/barcode codecs
-└── grading/                     # SheetGrader, CodeReader, BubbleClassifier, results, Excel export
+└── grading/                     # SheetGrader, CodeReader, BubbleClassifier, scan_source (PDF/image loading),
+                                    results (incl. summarize/SummaryRow), Excel export
 
 src/sheet-formats/                # design-review scripts:
 ├── render_mockups.py               # writes sheet PNGs to images/
@@ -189,5 +251,6 @@ src/sheet-formats/                # design-review scripts:
 | OMR / barcode decoding | OpenCV, pyzbar |
 | Sheet generation (QR/barcode) | qrcode, python-barcode |
 | Print-ready PDF export | ReportLab |
+| Scanned-PDF rasterization | pypdfium2 |
 | Excel import/export | openpyxl |
 | Packaging | uv |

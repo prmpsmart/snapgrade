@@ -11,7 +11,8 @@ from dataclasses import asdict, dataclass
 from string import Template
 from typing import Callable
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication, QWidget
 
 
@@ -111,6 +112,14 @@ class ThemeManager(QObject):
     def apply(self, key: str | None = None) -> None:
         self._key = key or self._key
         theme = ThemeFactory.create(self._key)
+        # Qt6 auto-adapts unstyled widget chrome (e.g. a QScrollArea's viewport) to the
+        # OS's light/dark appearance independently of our own QSS — so on a dark-mode
+        # system, a light theme like Paper still showed dark patches wherever the
+        # stylesheet doesn't reach. Pinning the color scheme to the *theme*, not the
+        # OS, makes every widget follow the app's own light/dark choice only.
+        QGuiApplication.styleHints().setColorScheme(
+            Qt.ColorScheme.Dark if theme.is_dark else Qt.ColorScheme.Light
+        )
         self._app.setStyleSheet(theme.stylesheet())
         self._app.setProperty("themeIsDark", theme.is_dark)
         self.changed.emit(self._key)
