@@ -115,6 +115,57 @@ class FilePathField(_PathInputRow):
             self.setPath(path)
 
 
+class FolderPathField(_PathInputRow):
+    """Path input + Browse button that opens a folder picker — used for Generate's
+    output folder."""
+
+    def __init__(
+        self,
+        *,
+        dialog_title: str = "Select folder",
+        placeholder: str = "No folder selected",
+        parent=None,
+    ) -> None:
+        button = OutlinedButton("Browse…")
+        super().__init__(button, placeholder=placeholder, parent=parent)
+        self._dialog_title = dialog_title
+        button.clicked.connect(self._browse)
+
+    def _browse(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, self._dialog_title)
+        if path:
+            self.setPath(path)
+
+
+class SaveFileField(_PathInputRow):
+    """Path input + Browse button that opens a save-file picker — used for Grade's
+    results-export path."""
+
+    def __init__(
+        self,
+        *,
+        dialog_title: str = "Save file",
+        name_filter: str = "All files (*)",
+        default_name: str = "",
+        placeholder: str = "No location selected",
+        parent=None,
+    ) -> None:
+        button = OutlinedButton("Browse…")
+        super().__init__(button, placeholder=placeholder, parent=parent)
+        self._dialog_title = dialog_title
+        self._name_filter = name_filter
+        self._default_name = default_name
+        button.clicked.connect(self._browse)
+
+    def _browse(self) -> None:
+        start = self.path() or self._default_name
+        path, _ = QFileDialog.getSaveFileName(
+            self, self._dialog_title, start, self._name_filter
+        )
+        if path:
+            self.setPath(path)
+
+
 class ScanSourceField(_PathInputRow):
     """Path input + Browse button that accepts either a folder of scanned images or a
     single PDF — the one Browse button offers both via a small menu."""

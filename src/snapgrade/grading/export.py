@@ -13,7 +13,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from snapgrade.sheets import AnswerStatus, IdentitySpec
 
-from .results import GradingResult
+from .results import GradingResult, summarize
 
 # Excel's standard "good"/"bad" conditional-formatting colors (full 8-digit ARGB —
 # a 6-digit RGB string here serializes with a transparent 00 alpha byte instead of FF).
@@ -59,24 +59,17 @@ def _write_summary(
     sheet.append(headers)
 
     for result in results:
-        entry = roster_by_id.get(result.identity_code)
-        total_filled = sum(1 for q in result.questions if q.status is AnswerStatus.ANSWERED)
-        flagged = sum(1 for q in result.questions if q.status is AnswerStatus.AMBIGUOUS)
-        total_blank = sum(1 for q in result.questions if q.status is AnswerStatus.BLANK)
-        total_questions = len(result.questions)
-
+        summary = summarize(result, roster_by_id)
         row = [
-            result.identity_code,
-            entry.name if entry else "",
-            total_filled,
-            flagged,
-            total_blank,
-            total_questions,
+            summary.student_id,
+            summary.name,
+            summary.total_filled,
+            summary.flagged,
+            summary.total_blank,
+            summary.total_questions,
         ]
         if has_cm:
-            total_correct = result.total_correct
-            score = round(100 * total_correct / total_questions, 1) if total_questions else 0.0
-            row += [total_correct, score]
+            row += [summary.total_correct, summary.score]
         sheet.append(row)
 
 

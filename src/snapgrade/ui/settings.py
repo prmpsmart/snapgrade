@@ -60,6 +60,9 @@ class GenerateFormState(FormState):
     option_count: int = 4
     sheet_type: str = "standard"
     roster_path: str = ""
+    sheet_count: int = 1
+    start_id: str = "1001"
+    output_folder: str = ""
 
 
 @dataclass
@@ -69,3 +72,4 @@ class GradeFormState(FormState):
     correction_matrix_path: str = ""
     scan_source_path: str = ""
     roster_path: str = ""
+    results_output_path: str = ""

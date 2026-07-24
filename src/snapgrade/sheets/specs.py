@@ -48,6 +48,18 @@ class SheetSpec:
 
 
 @dataclass(frozen=True)
+class ExamDetails:
+    """The header/instructions text a sheet is rendered with — separate from
+    `SheetSpec` (which is only the layout-driving question/option counts) so the two
+    can vary independently. An empty `instructions` auto-generates from the spec's
+    question count via `instructions_text()`."""
+
+    school_name: str = "Northfield Community College"
+    exam_name: str = "Mathematics — End of Term Assessment"
+    instructions: str = ""
+
+
+@dataclass(frozen=True)
 class IdentitySpec:
     """`code` is the identity value carried by the barcode — a sequential number
     (Anonymous, counting up from a user-chosen start) or the student ID (Roster)."""

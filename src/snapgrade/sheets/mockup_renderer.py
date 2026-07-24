@@ -26,17 +26,14 @@ from .geometry import (
     wrap_text,
 )
 from .pdf_export import save_as_pdf
-from .specs import BubbleMark, IdentitySpec, InvalidMarkError, SheetSpec
+from .specs import BubbleMark, ExamDetails, IdentitySpec, InvalidMarkError, SheetSpec
 
 
 class SheetMockupRenderer:
-    """Renders one sheet from a `SheetSpec` + `IdentitySpec` (+ optional debug marks)
-    as a PNG (`render`) or a print-ready PDF (`render_pdf`). Draws exactly where
-    `SheetGeometry` says — never recomputes a position itself, so the drawn output and
-    the grader's expectations can't drift apart."""
-
-    SCHOOL_TEXT = "Northfield Community College"
-    EXAM_TEXT = "Mathematics — End of Term Assessment"
+    """Renders one sheet from a `SheetSpec` + `IdentitySpec` (+ optional `ExamDetails`
+    and/or debug marks) as a PNG (`render`) or a print-ready PDF (`render_pdf`). Draws
+    exactly where `SheetGeometry` says — never recomputes a position itself, so the
+    drawn output and the grader's expectations can't drift apart."""
 
     INK = (26, 26, 26)
     MUTED = (110, 110, 110)
@@ -51,9 +48,11 @@ class SheetMockupRenderer:
         spec: SheetSpec,
         identity: IdentitySpec,
         marks: list[BubbleMark] | None = None,
+        details: ExamDetails | None = None,
     ) -> None:
         self.spec = spec
         self.identity = identity
+        self.details = details or ExamDetails()
         self.geometry = SheetGeometry(spec, identity.mode)
         self.marks_by_position = self._validate_marks(marks or [])
 
@@ -97,9 +96,14 @@ class SheetMockupRenderer:
 
     def _draw_header(self, draw: ImageDraw.ImageDraw, img: Image.Image) -> None:
         g = self.geometry
-        draw.text((g.MARGIN, g.MARGIN), self.SCHOOL_TEXT, font=F_SCHOOL, fill=self.INK)
         draw.text(
-            (g.MARGIN, g.MARGIN + 44), self.EXAM_TEXT, font=F_EXAM, fill=self.MUTED
+            (g.MARGIN, g.MARGIN), self.details.school_name, font=F_SCHOOL, fill=self.INK
+        )
+        draw.text(
+            (g.MARGIN, g.MARGIN + 44),
+            self.details.exam_name,
+            font=F_EXAM,
+            fill=self.MUTED,
         )
 
         # Barcode — identity only (sequential Anonymous count or Roster student ID).
@@ -122,7 +126,9 @@ class SheetMockupRenderer:
         pad = 14
         line_h = 24
         lines = wrap_text(
-            instructions_text(self.spec.num_questions), F_BODY, box.width - 2 * pad
+            self.details.instructions or instructions_text(self.spec.num_questions),
+            F_BODY,
+            box.width - 2 * pad,
         )
 
         draw.rounded_rectangle(
